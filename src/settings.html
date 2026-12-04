@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Chat na Tela • Configurações</title>
+    <link rel="stylesheet" href="css/chat.css" />
+    <link rel="stylesheet" href="css/settings.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <div class="logo">💬</div>
+        <div>
+          <h1>Chat na Tela</h1>
+          <p>O chat da live por cima do jogo, sem segundo monitor. Grátis, feito por Thyan.</p>
+        </div>
+      </div>
+      <div class="status-chips" id="status-chips"></div>
+    </header>
+
+    <main>
+      <section class="preview-wrap">
+        <div class="preview" id="preview">
+          <div class="preview-chat chat-root" id="preview-chat"></div>
+        </div>
+      </section>
+
+      <!-- CANAIS -->
+      <section class="card">
+        <h2>Canais</h2>
+        <p class="hint">Preencha só as plataformas em que você faz live. Pode usar mais de uma ao mesmo tempo.</p>
+
+        <div class="channel">
+          <span class="pf-badge tw">T</span>
+          <label>
+            <span>Twitch</span>
+            <input type="text" data-key="channels.twitch" data-debounce placeholder="nome do canal ou twitch.tv/canal" spellcheck="false" />
+          </label>
+          <span class="conn" data-status="twitch"></span>
+        </div>
+
+        <div class="channel">
+          <span class="pf-badge yt">Y</span>
+          <label>
+            <span>YouTube</span>
+            <input type="text" data-key="channels.youtube" data-debounce placeholder="@seucanal, link do canal ou link da live" spellcheck="false" />
+          </label>
+          <span class="conn" data-status="youtube"></span>
+        </div>
+
+        <div class="channel">
+          <span class="pf-badge kk">K</span>
+          <label>
+            <span>Kick</span>
+            <input type="text" data-key="channels.kick" data-debounce placeholder="nome do canal ou kick.com/canal" spellcheck="false" />
+          </label>
+          <span class="conn" data-status="kick"></span>
+        </div>
+
+        <div class="channel">
+          <span class="pf-badge tt">♪</span>
+          <label>
+            <span>TikTok LIVE</span>
+            <input type="text" data-key="channels.tiktok" data-debounce placeholder="@seuusuario ou tiktok.com/@usuario" spellcheck="false" />
+          </label>
+          <span class="conn" data-status="tiktok"></span>
+        </div>
+        <p class="hint">
+          Kick e TikTok abrem a página do chat escondida em segundo plano e leem as mensagens de lá. Por isso não precisa de login
+          nem de chave, e continua funcionando quando essas plataformas mudam alguma coisa por dentro.
+        </p>
+
+        <div class="row-actions">
+          <button class="btn ghost" id="reconnect">Reconectar tudo</button>
+        </div>
+      </section>
+
+      <!-- OVERLAY -->
+      <section class="card">
+        <h2>Janela do chat</h2>
+        <div class="row-actions wrap">
+          <button class="btn primary" id="edit-toggle">Modo edição rápida</button>
+          <button class="btn" id="visible-toggle">Ocultar chat</button>
+          <button class="btn" id="reset-pos">Voltar pro canto padrão</button>
+          <button class="btn" id="clear-chat">Limpar mensagens</button>
+        </div>
+        <div class="setting">
+          <div>
+            <strong>Esconder da captura de tela</strong>
+            <small>O chat aparece só pra você e não vaza no OBS (captura de tela/janela). Requer Windows 10 2004 ou mais novo.</small>
+          </div>
+          <label class="switch"><input type="checkbox" data-key="overlay.hideFromCapture" /><i></i></label>
+        </div>
+      </section>
+
+      <!-- TAMANHO E POSIÇÃO -->
+      <section class="card">
+        <h2>Tamanho e posição</h2>
+        <div class="setting">
+          <div><strong>Tamanho da janela</strong><small>Em pixels. Também dá para arrastar pelo canto no modo mover.</small></div>
+          <div class="size-inputs">
+            <label><span>Largura</span><input type="number" id="win-w" min="160" max="4000" step="10" /></label>
+            <span class="x">×</span>
+            <label><span>Altura</span><input type="number" id="win-h" min="100" max="3000" step="10" /></label>
+          </div>
+        </div>
+        <div class="setting">
+          <div><strong>Tamanhos prontos</strong></div>
+          <div class="chips-row">
+            <button class="btn small" data-size="300x400">Pequeno</button>
+            <button class="btn small" data-size="400x520">Médio</button>
+            <button class="btn small" data-size="520x720">Grande</button>
+          </div>
+        </div>
+        <div class="setting">
+          <div><strong>Monitor</strong></div>
+          <select id="display-select"></select>
+        </div>
+        <div class="snap-grid">
+          <button class="btn snap" data-snap="top-left">↖ Canto superior esquerdo</button>
+          <button class="btn snap" data-snap="top-right">Canto superior direito ↗</button>
+          <button class="btn snap" data-snap="side-left">⇤ Lateral esquerda (altura toda)</button>
+          <button class="btn snap" data-snap="side-right">Lateral direita (altura toda) ⇥</button>
+          <button class="btn snap" data-snap="bottom-left">↙ Canto inferior esquerdo</button>
+          <button class="btn snap" data-snap="bottom-right">Canto inferior direito ↘</button>
+        </div>
+        <div class="setting">
+          <div><strong>Opacidade geral do chat</strong><small>Deixa tudo mais transparente, texto inclusive.</small></div>
+          <div class="range">
+            <input type="range" min="0.2" max="1" step="0.05" data-key="appearance.windowOpacity" data-num />
+            <output data-out="appearance.windowOpacity" data-pct></output>
+          </div>
+        </div>
+        <div class="setting">
+          <div><strong>Alinhar mensagens</strong><small>À direita combina com o chat encostado na lateral direita.</small></div>
+          <select data-key="appearance.align">
+            <option value="left">À esquerda</option>
+            <option value="right">À direita</option>
+          </select>
+        </div>
+        <div class="setting">
+          <div><strong>Balões na largura toda</strong><small>Desligado: cada balão tem o tamanho do texto.</small></div>
+          <label class="switch"><input type="checkbox" data-key="appearance.fullWidth" /><i></i></label>
+        </div>
+        <div class="setting">
+          <div><strong>Espaço entre mensagens</strong></div>
+          <div class="range">
+            <input type="range" min="0" max="24" step="1" data-key="appearance.spacing" data-num />
+            <output data-out="appearance.spacing" data-px></output>
+          </div>
+        </div>
+        <div class="setting">
+          <div><strong>Arredondamento dos balões</strong></div>
+          <div class="range">
+            <input type="range" min="0" max="24" step="1" data-key="appearance.radius" data-num />
+            <output data-out="appearance.radius" data-px></output>
+          </div>
+        </div>
+        <div class="setting">
+          <div><strong>Margem interna da janela</strong></div>
+          <div class="range">
+            <input type="range" min="0" max="40" step="1" data-key="appearance.padding" data-num />
+            <output data-out="appearance.padding" data-px></output>
+          </div>
+        </div>
+      </section>
+
+      <!-- APARÊNCIA -->
+      <section class="card">
+        <h2>Aparência</h2>
+        <div class="setting">
+          <div><strong>Tamanho da letra</strong></div>
+          <div class="range">
+            <input type="range" min="10" max="32" step="1" data-key="appearance.fontSize" data-num />
+            <output data-out="appearance.fontSize"></output>
+          </div>
+        </div>
+        <div class="setting">
+          <div><strong>Fonte</strong></div>
+          <select data-key="appearance.fontFamily">
+            <option value="Segoe UI, Inter, system-ui, sans-serif">Padrão (Segoe UI)</option>
+            <option value="Inter, Segoe UI, system-ui, sans-serif">Inter</option>
+            <option value="Arial, Helvetica, sans-serif">Arial</option>
+            <option value="Verdana, Geneva, sans-serif">Verdana</option>
+            <option value="Trebuchet MS, sans-serif">Trebuchet</option>
+            <option value="Consolas, 'Courier New', monospace">Monoespaçada</option>
+            <option value="'Comic Sans MS', 'Comic Neue', cursive">Comic Sans</option>
+          </select>
+        </div>
+        <div class="setting">
+          <div><strong>Cor do texto</strong></div>
+          <input type="color" data-key="appearance.textColor" />
+        </div>
+        <div class="setting">
+          <div><strong>Cor do fundo das mensagens</strong></div>
+          <input type="color" data-key="appearance.bubbleColor" />
+        </div>
+        <div class="setting">
+          <div><strong>Opacidade do fundo</strong><small>0 deixa só o texto, sem balão.</small></div>
+          <div class="range">
+            <input type="range" min="0" max="1" step="0.05" data-key="appearance.bubbleOpacity" data-num />
+            <output data-out="appearance.bubbleOpacity" data-pct></output>
+          </div>
+        </div>
+        <div class="setting">
+          <div><strong>Sombra no texto</strong><small>Ajuda a ler em cima de cenas claras.</small></div>
+          <label class="switch"><input type="checkbox" data-key="appearance.textShadow" /><i></i></label>
+        </div>
+        <div class="setting">
+          <div><strong>Mensagens novas em cima</strong><small>Desligado: as novas entram embaixo, como no chat normal.</small></div>
+          <label class="switch"><input type="checkbox" data-key="appearance.newestOnTop" /><i></i></label>
+        </div>
+      </section>
+
+      <!-- MENSAGENS -->
+      <section class="card">
+        <h2>Mensagens</h2>
+        <div class="setting">
+          <div><strong>Mostrar emotes</strong></div>
+          <label class="switch"><input type="checkbox" data-key="messages.showEmotes" /><i></i></label>
+        </div>
+        <div class="setting">
+          <div><strong>Emotes de 7TV, BTTV e FFZ</strong></div>
+          <label class="switch"><input type="checkbox" data-key="messages.thirdPartyEmotes" /><i></i></label>
+        </div>
+        <div class="setting">
+          <div><strong>Emotes animados</strong></div>
+          <label class="switch"><input type="checkbox" data-key="messages.animatedEmotes" /><i></i></label>
+        </div>
+        <div class="setting">
+          <div><strong>Mostrar horário</strong></div>
+          <label class="switch"><input type="checkbox" data-key="messages.showTime" /><i></i></label>
+        </div>
+        <div class="setting">
+          <div><strong>Mostrar insígnias</strong><small>Streamer, mod, VIP, inscrito/membro.</small></div>
+          <label class="switch"><input type="checkbox" data-key="messages.showBadges" /><i></i></label>
+        </div>
+        <div class="setting">
+          <div><strong>Máx. de caracteres por mensagem</strong><small>Mensagens maiores são cortadas com "…".</small></div>
+          <div class="range">
+            <input type="range" min="20" max="500" step="10" data-key="messages.maxChars" data-num />
+            <input type="number" min="1" max="2000" class="num" data-key="messages.maxChars" data-num />
+          </div>
+        </div>
+        <div class="setting">
+          <div><strong>Máx. de mensagens na tela</strong></div>
+          <div class="range">
+            <input type="range" min="3" max="80" step="1" data-key="messages.maxMessages" data-num />
+            <output data-out="messages.maxMessages"></output>
+          </div>
+        </div>
+        <div class="setting">
+          <div><strong>Sumir depois de</strong><small>Em segundos. 0 = as mensagens ficam até serem empurradas.</small></div>
+          <div class="range">
+            <input type="range" min="0" max="120" step="5" data-key="messages.lifetimeSec" data-num />
+            <output data-out="messages.lifetimeSec" data-sec></output>
+          </div>
+        </div>
+        <div class="setting">
+          <div><strong>Esconder comandos</strong><small>Mensagens que começam com "!".</small></div>
+          <label class="switch"><input type="checkbox" data-key="messages.hideCommands" /><i></i></label>
+        </div>
+        <label class="stack">
+          <span>Esconder estes usuários <small>(separados por vírgula)</small></span>
+          <input type="text" data-key="messages.hiddenUsers" data-debounce spellcheck="false" />
+        </label>
+        <div class="setting">
+          <div><strong>Destacar mensagens com palavras</strong><small>Ex.: seu nome. Ganham uma barrinha amarela.</small></div>
+          <label class="switch"><input type="checkbox" data-key="appearance.accentMentions" /><i></i></label>
+        </div>
+        <label class="stack">
+          <span>Palavras para destacar <small>(separadas por vírgula)</small></span>
+          <input type="text" data-key="messages.highlightWords" data-debounce placeholder="ex.: thyan, @thyan" spellcheck="false" />
+        </label>
+      </section>
+
+      <!-- ÍCONES -->
+      <section class="card">
+        <h2>Ícones das plataformas</h2>
+        <div class="setting">
+          <div><strong>Mostrar o ícone da plataforma do lado de cada mensagem</strong></div>
+          <select data-key="icons.mode">
+            <option value="always">Sempre</option>
+            <option value="multi">Só quando tiver mais de uma plataforma</option>
+            <option value="never">Nunca</option>
+          </select>
+        </div>
+        <div class="icon-row" data-icon="twitch">
+          <span class="icon-preview"></span><span class="icon-name">Ícone da Twitch</span>
+          <button class="btn small" data-pick="twitch">Escolher imagem…</button>
+          <button class="btn small ghost" data-default="twitch">Padrão</button>
+        </div>
+        <div class="icon-row" data-icon="youtube">
+          <span class="icon-preview"></span><span class="icon-name">Ícone do YouTube</span>
+          <button class="btn small" data-pick="youtube">Escolher imagem…</button>
+          <button class="btn small ghost" data-default="youtube">Padrão</button>
+        </div>
+        <div class="icon-row" data-icon="kick">
+          <span class="icon-preview"></span><span class="icon-name">Ícone da Kick</span>
+          <button class="btn small" data-pick="kick">Escolher imagem…</button>
+          <button class="btn small ghost" data-default="kick">Padrão</button>
+        </div>
+        <div class="icon-row" data-icon="tiktok">
+          <span class="icon-preview"></span><span class="icon-name">Ícone do TikTok</span>
+          <button class="btn small" data-pick="tiktok">Escolher imagem…</button>
+          <button class="btn small ghost" data-default="tiktok">Padrão</button>
+        </div>
+        <p class="hint">Use qualquer imagem (PNG, JPG, SVG…). Ela aparece como um quadradinho do lado do nome.</p>
+      </section>
+
+      <!-- ATALHOS -->
+      <section class="card">
+        <h2>Atalhos globais</h2>
+        <p class="hint">Funcionam mesmo com o jogo em foco. Clique no campo e aperte a combinação nova.</p>
+        <div class="shortcuts">
+          <label><span>Modo edição rápida</span><input type="text" class="accel" data-key="shortcuts.edit" readonly /></label>
+          <label><span>Mostrar / ocultar</span><input type="text" class="accel" data-key="shortcuts.toggle" readonly /></label>
+          <label><span>Abrir configurações</span><input type="text" class="accel" data-key="shortcuts.settings" readonly /></label>
+          <label><span>Limpar mensagens</span><input type="text" class="accel" data-key="shortcuts.clear" readonly /></label>
+        </div>
+        <p class="warn" id="shortcut-warn" hidden></p>
+      </section>
+      <!-- DIAGNÓSTICO -->
+      <section class="card">
+        <h2>Diagnóstico</h2>
+        <p class="hint">Se algo não conectar, o motivo aparece aqui.</p>
+        <pre class="log" id="log"></pre>
+        <div class="row-actions">
+          <button class="btn ghost" id="quit">Fechar o Chat na Tela</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bottom">
+      <button class="btn ghost" id="reset">Restaurar padrão</button>
+      <label class="switch inline">
+        <input type="checkbox" data-key="sampleMessages" /><i></i>
+        <span>Mensagens de exemplo na tela</span>
+      </label>
+      <button class="btn primary" id="done">Pronto</button>
+    </footer>
+
+    <script src="js/core/host.js"></script>
+    <script src="js/sources/base.js"></script>
+    <script src="js/core/settings.js"></script>
+    <script src="js/settings-bridge.js"></script>
+    <script src="js/chat-render.js"></script>
+    <script src="settings.js"></script>
+  </body>
+</html>

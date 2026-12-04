@@ -1,0 +1,10 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "scrapers",
+  "description": "Páginas ocultas da Kick e do TikTok: só podem repassar mensagens do chat",
+  "windows": ["scrape-*"],
+  "remote": {
+    "urls": ["https://kick.com/*", "https://*.kick.com/*", "https://www.tiktok.com/*", "https://*.tiktok.com/*"]
+  },
+  "permissions": ["allow-scraper-emit"]
+}

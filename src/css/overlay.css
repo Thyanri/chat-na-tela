@@ -1,0 +1,257 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+}
+
+#frame {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+
+#chat {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: var(--pad);
+  /* soft fade at the top so old messages dissolve instead of being cut */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 36px);
+}
+body.newest-top #chat {
+  justify-content: flex-start;
+  -webkit-mask-image: linear-gradient(to top, transparent 0, #000 36px);
+}
+.chat-root .msg[data-ghost] {
+  opacity: 0.75;
+}
+
+/* ---------- edit mode ---------- */
+#edit-bar,
+#quick-panel,
+.handle {
+  display: none;
+}
+
+body.edit #frame {
+  background: rgba(12, 10, 18, 0.45);
+  outline: 2px dashed rgba(255, 95, 162, 0.95);
+  outline-offset: -2px;
+  /* move the window by dragging anywhere */
+  cursor: move;
+}
+
+body.edit #edit-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 6px 0 10px;
+  background: rgba(255, 95, 162, 0.95);
+  color: #fff;
+  font: 600 13px 'Segoe UI', Inter, system-ui, sans-serif;
+  border-radius: 10px 10px 0 0;
+  flex: none;
+  white-space: nowrap;
+}
+#edit-bar .grip-dots {
+  font-size: 16px;
+  opacity: 0.85;
+}
+#edit-bar .bar-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#size-label {
+  margin-left: auto;
+  font: 700 12px Consolas, 'Segoe UI', monospace;
+  background: rgba(0, 0, 0, 0.22);
+  padding: 3px 7px;
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.bar-btn {
+    border: 0;
+  border-radius: 7px;
+  padding: 5px 9px;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font: 700 12px 'Segoe UI', Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.bar-btn.done {
+  background: #fff;
+  color: #c2185b;
+  padding: 5px 12px;
+}
+body.panel-hidden #panel-toggle {
+  transform: rotate(180deg);
+}
+
+body.edit #quick-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px;
+  padding: 8px 10px;
+  background: rgba(20, 17, 28, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  color: #eee;
+  font: 600 12px 'Segoe UI', Inter, system-ui, sans-serif;
+    cursor: default;
+  flex: none;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+body.edit.panel-hidden #quick-panel {
+  display: none;
+}
+.q-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.q-label {
+  width: 58px;
+  color: #b9b2cc;
+  font-weight: 600;
+}
+.q-label.small {
+  width: auto;
+  margin-right: 2px;
+}
+.q-sep {
+  width: 8px;
+}
+.q-val {
+  min-width: 34px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+#quick-panel button {
+  min-width: 28px;
+  height: 26px;
+  padding: 0 7px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #fff;
+  font: 700 13px 'Segoe UI', Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+#quick-panel button:hover {
+  background: rgba(255, 95, 162, 0.35);
+  border-color: rgba(255, 95, 162, 0.7);
+}
+.q-hint {
+  color: #8f88a3;
+  font-weight: 500;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+/* resize handles on every edge and corner */
+body.edit .handle {
+  display: block;
+  position: absolute;
+    z-index: 10;
+}
+.handle.n,
+.handle.s {
+  left: 14px;
+  right: 14px;
+  height: 8px;
+  cursor: ns-resize;
+}
+.handle.n {
+  top: 0;
+}
+.handle.s {
+  bottom: 0;
+}
+.handle.e,
+.handle.w {
+  top: 14px;
+  bottom: 14px;
+  width: 8px;
+  cursor: ew-resize;
+}
+.handle.e {
+  right: 0;
+}
+.handle.w {
+  left: 0;
+}
+.handle.corner {
+  width: 16px;
+  height: 16px;
+}
+.handle.corner::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: #ff5fa2;
+  box-shadow: 0 0 0 2px #fff;
+}
+.handle.nw {
+  top: 0;
+  left: 0;
+  cursor: nwse-resize;
+}
+.handle.ne {
+  top: 0;
+  right: 0;
+  cursor: nesw-resize;
+}
+.handle.sw {
+  bottom: 0;
+  left: 0;
+  cursor: nesw-resize;
+}
+.handle.se {
+  bottom: 0;
+  right: 0;
+  cursor: nwse-resize;
+}
+body.edit .handle.n:hover,
+body.edit .handle.s:hover,
+body.edit .handle.e:hover,
+body.edit .handle.w:hover {
+  background: rgba(255, 95, 162, 0.45);
+  border-radius: 4px;
+}
+
+/* narrow chats (side column): labels go above their buttons */
+@media (max-width: 320px) {
+  #edit-bar .bar-title {
+    display: none;
+  }
+  #quick-panel {
+    margin: 6px;
+    padding: 8px;
+  }
+  .q-label,
+  .q-label.small {
+    width: 100%;
+    font-size: 11px;
+    margin: 2px 0 0;
+  }
+  .q-sep {
+    width: 100%;
+    height: 0;
+  }
+  .q-hint {
+    display: none;
+  }
+}

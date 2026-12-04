@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-scraper-emit"
+description = "Enables the scraper_emit command without any pre-configured scope."
+commands.allow = ["scraper_emit"]
+
+[[permission]]
+identifier = "deny-scraper-emit"
+description = "Denies the scraper_emit command without any pre-configured scope."
+commands.deny = ["scraper_emit"]

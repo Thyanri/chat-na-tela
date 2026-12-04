@@ -1,0 +1,16 @@
+{
+  "name": "chat-na-tela",
+  "private": true,
+  "version": "2.0.0",
+  "description": "Chat da live por cima do jogo (Twitch, YouTube, Kick e TikTok). Grátis para uso pessoal.",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build --no-bundle",
+    "test": "node --test test/parsers.test.js"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  },
+  "author": "Thyan"
+}

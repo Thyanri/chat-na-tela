@@ -1,0 +1,53 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Testes
+        run: npm test
+
+      - name: Compilar
+        run: |
+          npm install --no-audit --no-fund
+          npx tauri build --no-bundle
+
+      - name: Preparar arquivo
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item src-tauri/target/release/chat-na-tela.exe "dist/Chat-na-Tela.exe"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Chat-na-Tela
+          path: dist/Chat-na-Tela.exe
+
+      - name: Publicar versão
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/Chat-na-Tela.exe
+          generate_release_notes: true

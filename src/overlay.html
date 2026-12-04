@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Chat na Tela</title>
+    <link rel="stylesheet" href="css/chat.css" />
+    <link rel="stylesheet" href="css/overlay.css" />
+  </head>
+  <body>
+    <div id="frame">
+      <div id="edit-bar">
+        <span class="grip-dots">⠿</span>
+        <span class="bar-title">Modo edição</span>
+        <span id="size-label">0 × 0</span>
+        <button id="panel-toggle" class="bar-btn" type="button" title="Esconder/mostrar painel">▾</button>
+        <button id="done" class="bar-btn done" type="button" title="Enter">Pronto</button>
+      </div>
+
+      <div id="quick-panel">
+        <div class="q-row">
+          <span class="q-label">Tamanho</span>
+          <button type="button" data-size="300x400" title="300 × 400">P</button>
+          <button type="button" data-size="400x520" title="400 × 520">M</button>
+          <button type="button" data-size="520x720" title="520 × 720">G</button>
+          <span class="q-sep"></span>
+          <button type="button" data-grow="-40" title="Diminuir (Ctrl + setas)">−</button>
+          <button type="button" data-grow="40" title="Aumentar (Ctrl + setas)">+</button>
+        </div>
+        <div class="q-row">
+          <span class="q-label">Encaixar</span>
+          <button type="button" data-snap="side-left" title="Lateral esquerda, altura toda">⇤</button>
+          <button type="button" data-snap="top-left" title="Canto superior esquerdo">↖</button>
+          <button type="button" data-snap="bottom-left" title="Canto inferior esquerdo">↙</button>
+          <button type="button" data-snap="top-right" title="Canto superior direito">↗</button>
+          <button type="button" data-snap="bottom-right" title="Canto inferior direito">↘</button>
+          <button type="button" data-snap="side-right" title="Lateral direita, altura toda">⇥</button>
+        </div>
+        <div class="q-row">
+          <span class="q-label">Letra</span>
+          <button type="button" data-font="-1" title="Menor ( - )">A−</button>
+          <span class="q-val" id="font-val">15</span>
+          <button type="button" data-font="1" title="Maior ( + )">A+</button>
+          <span class="q-sep"></span>
+          <span class="q-label small">Fundo</span>
+          <button type="button" data-bg="-0.1" title="Mais transparente">◌</button>
+          <span class="q-val" id="bg-val">60%</span>
+          <button type="button" data-bg="0.1" title="Mais escuro">●</button>
+        </div>
+        <div class="q-hint">Arraste de qualquer lugar para mover • puxe as bordas • setas movem • Ctrl+setas redimensionam • Enter trava</div>
+      </div>
+
+      <div id="chat" class="chat-root"></div>
+
+      <div class="handle n" data-edge="n"></div>
+      <div class="handle s" data-edge="s"></div>
+      <div class="handle e" data-edge="e"></div>
+      <div class="handle w" data-edge="w"></div>
+      <div class="handle ne corner" data-edge="ne"></div>
+      <div class="handle nw corner" data-edge="nw"></div>
+      <div class="handle se corner" data-edge="se"></div>
+      <div class="handle sw corner" data-edge="sw"></div>
+    </div>
+    <script src="js/core/host.js"></script>
+    <script src="js/sources/base.js"></script>
+    <script src="js/core/settings.js"></script>
+    <script src="js/sources/scripts.js"></script>
+    <script src="js/sources/twitch.js"></script>
+    <script src="js/sources/youtube.js"></script>
+    <script src="js/sources/kick.js"></script>
+    <script src="js/sources/tiktok.js"></script>
+    <script src="js/sources/emotes.js"></script>
+    <script src="js/sources/sample.js"></script>
+    <script src="js/chat-render.js"></script>
+    <script src="js/controller.js"></script>
+    <script src="overlay.js"></script>
+  </body>
+</html>
