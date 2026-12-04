@@ -1,92 +1,59 @@
 # Chat na Tela
 
-Mostra o chat da live (Twitch, YouTube, Kick e TikTok) numa janela transparente por cima do jogo. Grátis para uso pessoal. Feito por Thyan. Os cliques passam direto para o jogo e, por padrão, o overlay não aparece no OBS: só você vê.
+O chat da live por cima do jogo, sem segundo monitor e sem alt-tab.
+
+Eu fazia live com um monitor só e lia o chat no celular no meio da partida. Fiz o Chat na Tela pra resolver isso e liberei pra quem quiser usar.
+
+- **Twitch, YouTube, Kick e TikTok** no mesmo chat, sem login e sem chave de API
+- **Transparente:** o clique passa direto pro jogo
+- **Só você vê:** o chat não aparece na captura do OBS
+- **Do seu jeito:** tamanho, posição, fonte, cores e transparência
+- **Leve:** um .exe de 6 MB, sem instalação
 
 ## Baixar
 
-Pegue o `Chat-na-Tela.exe` mais recente na página **Releases** deste repositório. É um arquivo só, sem instalação.
+Baixe o `Chat-na-Tela.exe` na página [Releases](https://github.com/Thyanri/chat-na-tela/releases/latest) e abra.
 
-Como o .exe ainda não tem assinatura digital, o Windows pode mostrar "O Windows protegeu o computador". Clique em **Mais informações** e depois em **Executar assim mesmo**.
+Como o arquivo ainda não tem assinatura digital, o Windows pode mostrar "O Windows protegeu o computador". Clique em **Mais informações** e depois em **Executar assim mesmo**.
 
-## Gerar o .exe
+Precisa de Windows 10 ou 11 atualizado.
 
-Dê dois cliques em **`GERAR EXE.bat`**. Na primeira vez ele instala, de graça, o que falta (Rust e as ferramentas de compilação C++ da Microsoft) e compila. Depois, o `Chat na Tela.exe` aparece na Área de Trabalho.
+## Como usar
 
-Feito em [Tauri](https://tauri.app): usa o navegador que já vem no Windows (WebView2), então o .exe é pequeno e gasta pouca memória.
-
-Para desenvolver: `npm install` e `npm run dev`. Testes: `npm test`.
-
-## Atalhos (funcionam com o jogo em foco)
+1. Na primeira vez, as configurações abrem sozinhas. Coloque o seu canal em cada plataforma que você usa.
+2. Aperte **Ctrl + Shift + L** para mover e redimensionar o chat. Arraste de qualquer lugar, puxe as bordas ou use os botões de encaixe. **Enter** trava.
+3. Pronto. O app fica no ícone perto do relógio.
 
 | Atalho | Ação |
 | --- | --- |
-| Ctrl + Shift + L | Modo edição rápida (aperte de novo, ou Enter, para travar) |
+| Ctrl + Shift + L | Mover e redimensionar |
 | Ctrl + Shift + H | Mostrar / ocultar o chat |
 | Ctrl + Shift + O | Abrir configurações |
 | Ctrl + Shift + K | Limpar mensagens |
 
-Dá para trocar todos na tela de configurações. O app também fica no ícone da bandeja (perto do relógio).
+Os atalhos podem ser trocados nas configurações.
 
-## Modo edição rápida
+## Bom saber
 
-Aperte **Ctrl + Shift + L** (ou dê dois cliques no ícone da bandeja). O chat ganha uma borda rosa e um painel:
+- Jogos em **tela cheia exclusiva** não deixam nenhuma janela ficar por cima. Use o modo **janela sem bordas** (borderless) no jogo.
+- O YouTube, a Kick e o TikTok não têm uma forma oficial e aberta de ler o chat. O app lê do mesmo jeito que o site de cada um, então pode precisar de atualização se eles mudarem algo.
+- Se algo não conectar, o motivo aparece em **Configurações › Diagnóstico**.
 
-- **Mover:** arraste de qualquer lugar da janela. Solte perto da borda da tela e ele gruda sozinho.
-- **Tamanho:** puxe qualquer borda ou canto. O tamanho em pixels aparece na barra enquanto você puxa.
-- **Botões:** tamanhos P / M / G, aumentar e diminuir, encaixar nas laterais (altura toda) ou nos cantos, tamanho da letra e transparência do fundo.
-- **Teclado:** setas movem 10 px (Shift + setas, 1 px), Ctrl + setas redimensionam, + e - mudam a letra, Enter ou Esc travam.
-- Se o chat estiver vazio, aparecem mensagens de exemplo só para você ver como vai ficar.
+## Privacidade
 
-## O que tem
+Nada é coletado. O app só se conecta às plataformas que você configurar. Detalhes em [PRIVACY.md](PRIVACY.md).
 
-- Twitch, YouTube e Kick ao mesmo tempo, sem login e sem chave de API
-- Emotes nativos de cada plataforma e de 7TV, BTTV e FFZ (canal e globais)
-- Emotes animados liga/desliga
-- Insígnias (streamer, mod, VIP, inscrito/membro), horário, limite de caracteres
-- Super Chat, bits, subs e novos membros destacados
-- Mensagens apagadas por moderação somem do overlay também
-- Esconder comandos (!) e bots, destacar palavras (ex.: seu nome)
-- Ícone por plataforma com imagem personalizada
-- Tamanho exato da janela em pixels, tamanhos prontos e encaixe com um clique (lateral direita/esquerda na altura toda ou qualquer canto), com escolha de monitor
-- Opacidade geral, alinhamento à esquerda ou à direita, balões na largura toda, espaço entre mensagens, arredondamento e margem
-- Tamanho e tipo de letra, cores, opacidade do fundo, sombra, mensagens sumindo depois de X segundos
-- "Esconder da captura de tela": o chat não vaza na live (Windows 10 2004+)
+## Para quem quer mexer no código
 
-## Como cada plataforma conecta
-
-- **Twitch:** IRC anônimo oficial.
-- **YouTube:** a mesma API interna da janela "pop-out" do chat. Aceita `@canal`, link do canal ou da live. Se o canal estiver offline, ele espera e conecta quando a live começar.
-- **Kick:** abre o chat pop-out da própria Kick numa janela escondida e lê as mensagens do canal que a página já usa. Não depende de chave nenhuma.
-- **TikTok LIVE:** abre a página da live escondida e lê a lista do chat. O TikTok não tem API pública de chat.
-
-## Limitações
-
-- Jogos em **tela cheia exclusiva** não deixam nenhuma janela ficar por cima. Use o modo **janela sem bordas** (borderless / "tela cheia em janela") no jogo.
-- YouTube e Kick usam caminhos não oficiais. Funcionam hoje, mas podem quebrar se as plataformas mudarem algo.
-- "Esconder da captura" só funciona no Windows 10 versão 2004 ou mais nova (e no macOS). Se estiver capturando a tela inteira no OBS e o chat aparecer, confira a versão do Windows.
-
-## Estrutura
+Feito em [Tauri](https://tauri.app). Precisa de Node.js e Rust.
 
 ```
-src/                       interface (HTML/CSS/JS, sem build)
-  overlay.html, overlay.js   janela transparente do chat
-  settings.html, settings.js configurações
-  js/controller.js           conexões, bandeja, atalhos e controle da janela
-  js/sources/                twitch, youtube, kick, tiktok, emotes 7TV/BTTV/FFZ
-src-tauri/                 app nativo (Rust mínimo: janelas de conexão escondidas)
-test/parsers.test.js       testes (npm test)
+npm install
+npm run dev      # abre o app em modo desenvolvimento
+npm test         # testes
+npm run build    # gera o .exe em src-tauri/target/release
 ```
-
-## Privacidade e assinatura
-
-- [Privacidade](PRIVACY.md): nada é coletado; o app só fala com as plataformas que você configurar.
-- [Code signing policy](CODE_SIGNING_POLICY.md)
 
 ## Licença
 
-PolyForm Noncommercial 1.0.0 (veja [LICENSE](LICENSE)).
-
-- Pode usar de graça nas suas lives, estudar o código e modificar para uso próprio.
-- **Não é permitido uso comercial**: vender, revender, cobrar pelo app ou por versões modificadas, nem usar em produto ou serviço pago.
-
-Para qualquer uso comercial, fale com o autor.
+[PolyForm Noncommercial 1.0.0](LICENSE). Pode usar de graça nas suas lives, estudar e modificar para uso próprio. **Uso comercial não é permitido:** vender, revender ou cobrar pelo app ou por versões modificadas.
