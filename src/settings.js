@@ -40,6 +40,52 @@
     if (settings.appearance.newestOnTop) Array.from(box.children).reverse().forEach((n) => box.append(n));
   }
 
+  // ------------------------------------------------------------ fonts
+  const DEFAULT_FONT = 'Segoe UI, Inter, system-ui, sans-serif';
+  let installedFonts = [];
+
+  function fillFontSelect(sel, current, withSame) {
+    const { GOOGLE_FONTS, WINDOWS_FONTS, fontStack } = window.ChatRender;
+    sel.replaceChildren();
+    const opt = (value, text, family) => {
+      const o = document.createElement('option');
+      o.value = value;
+      o.textContent = text;
+      if (family) o.style.fontFamily = family;
+      return o;
+    };
+    const group = (label, names) => {
+      if (!names.length) return;
+      const g = document.createElement('optgroup');
+      g.label = label;
+      for (const n of names) g.appendChild(opt(fontStack(n), n, fontStack(n)));
+      sel.appendChild(g);
+    };
+    if (withSame) sel.appendChild(opt('', 'Igual à do texto'));
+    else sel.appendChild(opt(DEFAULT_FONT, 'Padrão (Segoe UI)'));
+    group('Do Windows', WINDOWS_FONTS);
+    group('Google Fonts', GOOGLE_FONTS);
+    const known = new Set([...WINDOWS_FONTS, ...GOOGLE_FONTS].map((n) => n.toLowerCase()));
+    group('Instaladas no seu PC', installedFonts.filter((n) => !known.has(n.toLowerCase())));
+    // keep a value saved by an older version or a font that was uninstalled
+    if (current && !Array.from(sel.options).some((o) => o.value === current)) {
+      sel.appendChild(opt(current, current.split(',')[0].replace(/'/g, '')));
+    }
+    sel.value = current ?? '';
+  }
+
+  function renderFontSelects() {
+    if (!settings) return;
+    fillFontSelect($('#font-select'), settings.appearance.fontFamily, false);
+    fillFontSelect($('#name-font-select'), settings.appearance.nameFont, true);
+  }
+  Promise.resolve(api.listFonts ? api.listFonts() : [])
+    .then((list) => {
+      installedFonts = Array.isArray(list) ? list : [];
+      renderFontSelects();
+    })
+    .catch(() => {});
+
   // ------------------------------------------------------------ binding
   const pending = new Map();
   function commit(path, value, debounce) {
@@ -307,6 +353,7 @@
   });
   Promise.all([api.getSettings(), api.getStatus(), api.getEditMode()]).then(([s, st, edit]) => {
     settings = s;
+    renderFontSelects();
     for (const x of st) statuses[x.platform] = x;
     editMode = edit;
     $('#edit-toggle').textContent = edit ? 'Sair do modo edição' : 'Modo edição rápida';

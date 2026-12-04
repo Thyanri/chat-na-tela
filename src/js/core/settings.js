@@ -27,7 +27,19 @@
       spacing: 6,
       radius: 12,
       padding: 8,
-      fullWidth: false
+      fullWidth: false,
+      fontWeight: 500,
+      nameFont: '',
+      nameWeight: 700,
+      lineHeight: 1.38,
+      letterSpacing: 0,
+      outlineWidth: 0,
+      outlineColor: '#000000',
+      nameColorMode: 'user',
+      nameColor: '#ffffff',
+      animation: 'slide',
+      emoteSize: 1.6,
+      emojiStyle: 'system'
     },
     messages: {
       showEmotes: true,
@@ -40,10 +52,13 @@
       lifetimeSec: 0,
       hideCommands: true,
       hiddenUsers: 'nightbot, streamelements, moobot, streamlabs, botrix',
-      highlightWords: ''
+      highlightWords: '',
+      bigEmoteOnly: true,
+      zeroWidthEmotes: true,
+      cheermotes: true
     },
     icons: { mode: 'always', custom: { twitch: null, youtube: null, kick: null, tiktok: null } },
-    overlay: { hideFromCapture: true, visible: true },
+    overlay: { hideFromCapture: true, visible: true, pinOnTop: false },
     shortcuts: {
       edit: 'CommandOrControl+Shift+L',
       toggle: 'CommandOrControl+Shift+H',

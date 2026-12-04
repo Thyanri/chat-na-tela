@@ -547,3 +547,17 @@ input[type='color'] {
   color: var(--muted);
   white-space: pre-wrap;
 }
+
+/* two controls side by side (select + color, range + color) */
+.setting .inline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+.setting .inline select {
+  width: auto;
+}
+.setting .font-select {
+  max-width: 260px;
+}

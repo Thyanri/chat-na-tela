@@ -91,6 +91,10 @@
           </div>
           <label class="switch"><input type="checkbox" data-key="overlay.hideFromCapture" /><i></i></label>
         </div>
+        <div class="setting">
+          <div><strong>Ficar por cima de jogos em tela cheia</strong><small>Experimental. Funciona na maioria dos jogos em tela cheia no Windows 10 e 11. Pode somar um pouco de input lag em jogos competitivos. Se um jogo ainda cobrir o chat, use tela cheia em janela (sem bordas).</small></div>
+          <label class="switch"><input type="checkbox" data-key="overlay.pinOnTop" /><i></i></label>
+        </div>
       </section>
 
       <!-- TAMANHO E POSIÇÃO -->
@@ -176,15 +180,74 @@
           </div>
         </div>
         <div class="setting">
-          <div><strong>Fonte</strong></div>
-          <select data-key="appearance.fontFamily">
-            <option value="Segoe UI, Inter, system-ui, sans-serif">Padrão (Segoe UI)</option>
-            <option value="Inter, Segoe UI, system-ui, sans-serif">Inter</option>
-            <option value="Arial, Helvetica, sans-serif">Arial</option>
-            <option value="Verdana, Geneva, sans-serif">Verdana</option>
-            <option value="Trebuchet MS, sans-serif">Trebuchet</option>
-            <option value="Consolas, 'Courier New', monospace">Monoespaçada</option>
-            <option value="'Comic Sans MS', 'Comic Neue', cursive">Comic Sans</option>
+          <div><strong>Fonte</strong><small>As do Google baixam da internet na primeira vez.</small></div>
+          <select data-key="appearance.fontFamily" id="font-select" class="font-select"></select>
+        </div>
+        <div class="setting">
+          <div><strong>Grossura do texto</strong></div>
+          <select data-key="appearance.fontWeight" data-num>
+            <option value="400">Normal</option>
+            <option value="500">Média</option>
+            <option value="600">Semi-negrito</option>
+            <option value="700">Negrito</option>
+            <option value="800">Extra negrito</option>
+          </select>
+        </div>
+        <div class="setting">
+          <div><strong>Fonte dos nomes</strong></div>
+          <select data-key="appearance.nameFont" id="name-font-select" class="font-select"></select>
+        </div>
+        <div class="setting">
+          <div><strong>Grossura dos nomes</strong></div>
+          <select data-key="appearance.nameWeight" data-num>
+            <option value="400">Normal</option>
+            <option value="500">Média</option>
+            <option value="600">Semi-negrito</option>
+            <option value="700">Negrito</option>
+            <option value="800">Extra negrito</option>
+          </select>
+        </div>
+        <div class="setting">
+          <div><strong>Cor dos nomes</strong></div>
+          <div class="inline">
+            <select data-key="appearance.nameColorMode">
+              <option value="user">Cor de cada pessoa</option>
+              <option value="single">Uma cor só</option>
+            </select>
+            <input type="color" data-key="appearance.nameColor" />
+          </div>
+        </div>
+        <div class="setting">
+          <div><strong>Altura da linha</strong></div>
+          <div class="range">
+            <input type="range" min="1" max="2" step="0.02" data-key="appearance.lineHeight" data-num />
+            <output data-out="appearance.lineHeight"></output>
+          </div>
+        </div>
+        <div class="setting">
+          <div><strong>Espaço entre letras</strong></div>
+          <div class="range">
+            <input type="range" min="-0.05" max="0.2" step="0.01" data-key="appearance.letterSpacing" data-num />
+            <output data-out="appearance.letterSpacing"></output>
+          </div>
+        </div>
+        <div class="setting">
+          <div><strong>Contorno nas letras</strong><small>0 desliga. Bom pra ler sem fundo.</small></div>
+          <div class="inline">
+            <div class="range">
+              <input type="range" min="0" max="4" step="0.5" data-key="appearance.outlineWidth" data-num />
+              <output data-out="appearance.outlineWidth" data-px></output>
+            </div>
+            <input type="color" data-key="appearance.outlineColor" />
+          </div>
+        </div>
+        <div class="setting">
+          <div><strong>Animação de entrada</strong></div>
+          <select data-key="appearance.animation">
+            <option value="slide">Deslizar</option>
+            <option value="fade">Aparecer</option>
+            <option value="pop">Pulo</option>
+            <option value="none">Nenhuma</option>
           </select>
         </div>
         <div class="setting">
@@ -226,6 +289,32 @@
         <div class="setting">
           <div><strong>Emotes animados</strong></div>
           <label class="switch"><input type="checkbox" data-key="messages.animatedEmotes" /><i></i></label>
+        </div>
+        <div class="setting">
+          <div><strong>Tamanho dos emotes</strong></div>
+          <div class="range">
+            <input type="range" min="1" max="3" step="0.1" data-key="appearance.emoteSize" data-num />
+            <output data-out="appearance.emoteSize"></output>
+          </div>
+        </div>
+        <div class="setting">
+          <div><strong>Emotes maiores quando a mensagem só tem emote</strong></div>
+          <label class="switch"><input type="checkbox" data-key="messages.bigEmoteOnly" /><i></i></label>
+        </div>
+        <div class="setting">
+          <div><strong>Emotes sobrepostos</strong><small>Chapéus e efeitos da 7TV, BTTV e FFZ ficam por cima do emote anterior.</small></div>
+          <label class="switch"><input type="checkbox" data-key="messages.zeroWidthEmotes" /><i></i></label>
+        </div>
+        <div class="setting">
+          <div><strong>Cheermotes da Twitch</strong><small>Mostra o Cheer100, Kappa500 e outros com a imagem dos bits.</small></div>
+          <label class="switch"><input type="checkbox" data-key="messages.cheermotes" /><i></i></label>
+        </div>
+        <div class="setting">
+          <div><strong>Estilo dos emojis</strong></div>
+          <select data-key="appearance.emojiStyle">
+            <option value="system">Do Windows</option>
+            <option value="twemoji">Twemoji (estilo Twitter/Discord)</option>
+          </select>
         </div>
         <div class="setting">
           <div><strong>Mostrar horário</strong></div>

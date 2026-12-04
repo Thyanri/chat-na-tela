@@ -21,6 +21,53 @@
     og: { bg: '#E8A317', title: 'OG', text: 'OG' }
   };
 
+  /** Fonts offered from Google Fonts (downloaded when chosen). */
+  const GOOGLE_FONTS = [
+    'Inter', 'Poppins', 'Nunito', 'Montserrat', 'Roboto', 'Rubik', 'Outfit', 'Lexend', 'Quicksand',
+    'Fredoka', 'Comfortaa', 'Baloo 2', 'Kanit', 'Oswald', 'Bebas Neue', 'Lilita One', 'Bangers',
+    'Permanent Marker', 'Press Start 2P', 'VT323', 'Silkscreen', 'JetBrains Mono'
+  ];
+  /** Windows fonts that every PC has. */
+  const WINDOWS_FONTS = [
+    'Segoe UI', 'Segoe UI Variable', 'Arial', 'Verdana', 'Tahoma', 'Trebuchet MS', 'Georgia', 'Bahnschrift',
+    'Calibri', 'Candara', 'Corbel', 'Consolas', 'Cascadia Code', 'Comic Sans MS', 'Impact', 'Segoe Print'
+  ];
+
+  const firstFamily = (stack) => String(stack || '').split(',')[0].trim().replace(/^['"]|['"]$/g, '');
+
+  /** Loads a Google Font into this page the first time it is used. */
+  function ensureFont(stack) {
+    const fam = firstFamily(stack);
+    if (!GOOGLE_FONTS.includes(fam) || typeof document === 'undefined') return;
+    const id = `gf-${fam.replace(/\s+/g, '-')}`;
+    if (document.getElementById(id)) return;
+    const link = document.createElement('link');
+    link.id = id;
+    link.rel = 'stylesheet';
+    link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(fam).replace(/%20/g, '+')}:wght@400;500;600;700;800&display=swap`;
+    document.head.appendChild(link);
+  }
+
+  /** Turns a family name into a safe CSS font-family stack. */
+  function fontStack(name) {
+    const fam = String(name || '').replace(/['";{}<>\\]/g, '').trim();
+    if (!fam) return '';
+    return `'${fam}', 'Segoe UI', system-ui, sans-serif`;
+  }
+
+  /** text-shadow that draws an outline around the letters. */
+  function outlineShadow(width, color) {
+    const w = Math.max(0, Math.min(4, Number(width) || 0));
+    if (!w) return '';
+    const parts = [];
+    const steps = 16;
+    for (let i = 0; i < steps; i++) {
+      const a = (i / steps) * Math.PI * 2;
+      parts.push(`${(Math.cos(a) * w).toFixed(2)}px ${(Math.sin(a) * w).toFixed(2)}px 0 ${color}`);
+    }
+    return parts.join(', ');
+  }
+
   function hexToRgba(hex, alpha) {
     const m = /^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(hex || '');
     if (!m) return `rgba(20,18,28,${alpha})`;
@@ -48,9 +95,55 @@
     root.style.setProperty('--gap', `${a.spacing ?? 6}px`);
     root.style.setProperty('--radius', `${a.radius ?? 12}px`);
     root.style.setProperty('--pad', `${a.padding ?? 8}px`);
+    root.style.setProperty('--weight', String(a.fontWeight ?? 500));
+    root.style.setProperty('--name-weight', String(a.nameWeight ?? 700));
+    root.style.setProperty('--line-height', String(a.lineHeight ?? 1.38));
+    root.style.setProperty('--letter-spacing', `${a.letterSpacing ?? 0}em`);
+    root.style.setProperty('--emote-size', `${a.emoteSize ?? 1.6}em`);
+    const nameFont = a.nameFont ? fontStack(firstFamily(a.nameFont)) || a.nameFont : 'inherit';
+    root.style.setProperty('--name-font', nameFont);
+    ensureFont(a.fontFamily);
+    if (a.nameFont) ensureFont(a.nameFont);
+    const outline = outlineShadow(a.outlineWidth, a.outlineColor || '#000000');
+    root.style.setProperty('--outline', outline || 'none');
+    root.classList.toggle('has-outline', !!outline);
     root.classList.toggle('no-shadow', !a.textShadow);
     root.classList.toggle('align-right', a.align === 'right');
     root.classList.toggle('full-width', !!a.fullWidth);
+    for (const anim of ['slide', 'fade', 'pop', 'none']) root.classList.toggle(`anim-${anim}`, (a.animation || 'slide') === anim);
+  }
+
+  // ------------------------------------------------------------------ emoji (Twemoji style)
+  const EMOJI_RE = /(?:\p{RI}\p{RI}|\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?)*|[#*0-9]\uFE0F\u20E3)/gu;
+
+  function twemojiUrl(emoji) {
+    const cps = Array.from(emoji.includes('\u200D') ? emoji : emoji.replace(/\uFE0F/g, ''))
+      .map((c) => c.codePointAt(0).toString(16));
+    return `https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/${cps.join('-')}.svg`;
+  }
+
+  /** Appends text to a node, swapping emoji for Twemoji images when asked. */
+  function appendText(parent, text, emojiStyle) {
+    if (emojiStyle !== 'twemoji' || !text) {
+      parent.appendChild(document.createTextNode(text));
+      return;
+    }
+    let last = 0;
+    EMOJI_RE.lastIndex = 0;
+    let m;
+    while ((m = EMOJI_RE.exec(text))) {
+      if (m.index > last) parent.appendChild(document.createTextNode(text.slice(last, m.index)));
+      const img = el('img', 'emoji');
+      img.src = twemojiUrl(m[0]);
+      img.alt = m[0];
+      img.decoding = 'async';
+      img.draggable = false;
+      const fallback = m[0];
+      img.onerror = () => img.replaceWith(document.createTextNode(fallback));
+      parent.appendChild(img);
+      last = m.index + m[0].length;
+    }
+    if (last < text.length) parent.appendChild(document.createTextNode(text.slice(last)));
   }
 
   function shouldHide(msg, settings) {
@@ -177,44 +270,87 @@
     }
 
     const name = el('span', 'name', msg.author.name);
-    name.style.color = msg.author.color || '#fff';
+    const a = settings.appearance;
+    name.style.color = a.nameColorMode === 'single' ? a.nameColor || '#fff' : msg.author.color || '#fff';
     line.appendChild(name);
     if (!msg.action) line.appendChild(el('span', 'colon', ':'));
     if (msg.amount) line.appendChild(el('span', 'amount', msg.amount));
 
     const body = el('span', 'body');
     if (msg.action) body.style.color = msg.author.color;
+    const emojiStyle = a.emojiStyle || 'system';
+    const segs = msg.segments || [];
+    const isThirdParty = (seg) => seg.source === '7tv' || seg.source === 'bttv' || seg.source === 'ffz';
+    const showAsEmote = (seg) =>
+      seg.type === 'emote' &&
+      m.showEmotes &&
+      (!isThirdParty(seg) || m.thirdPartyEmotes) &&
+      (seg.source !== 'cheer' || m.cheermotes !== false) &&
+      safeUrl(seg.url);
+    // Messages made only of emotes can be shown bigger.
+    const emoteOnly =
+      m.bigEmoteOnly !== false &&
+      segs.length > 0 &&
+      segs.some((seg) => showAsEmote(seg)) &&
+      segs.every((seg) => showAsEmote(seg) || (seg.type === 'text' && !seg.text.trim()));
+    if (emoteOnly) row.classList.add('emote-only');
+
     let budget = Math.max(1, Number(m.maxChars) || 200);
     let truncated = false;
-    for (const seg of msg.segments || []) {
+    let lastEmote = null; // last emote node, so zero-width emotes can sit on top of it
+    for (const seg of segs) {
       if (budget <= 0) {
         truncated = true;
         break;
       }
-      const thirdParty = seg.source === '7tv' || seg.source === 'bttv' || seg.source === 'ffz';
-      const asEmote = seg.type === 'emote' && m.showEmotes && (!thirdParty || m.thirdPartyEmotes) && safeUrl(seg.url);
-      if (asEmote) {
+      if (showAsEmote(seg)) {
         const img = el('img', 'emote');
         const useStatic = !m.animatedEmotes && seg.staticUrl;
-        img.src = useStatic ? seg.staticUrl : seg.url;
+        img.src = useStatic ? seg.staticUrl : emoteOnly && seg.bigUrl && safeUrl(seg.bigUrl) ? seg.bigUrl : seg.url;
         img.alt = seg.name;
         img.title = seg.name;
         img.decoding = 'async';
+        img.draggable = false;
         img.referrerPolicy = 'no-referrer';
         img.onerror = () => img.replaceWith(document.createTextNode(seg.name));
         if (!m.animatedEmotes && !useStatic && (seg.animated || seg.source !== 'twitch')) freezeAnimation(img);
-        body.appendChild(img);
+
+        if (seg.zeroWidth && m.zeroWidthEmotes !== false && lastEmote) {
+          // put it on top of the previous emote
+          let stack = lastEmote.parentNode && lastEmote.parentNode.classList?.contains('emote-stack') ? lastEmote.parentNode : null;
+          if (!stack) {
+            stack = el('span', 'emote-stack');
+            lastEmote.replaceWith(stack);
+            stack.appendChild(lastEmote);
+          }
+          img.classList.add('zw');
+          stack.appendChild(img);
+          continue;
+        }
+        if (seg.source === 'cheer') {
+          const wrap = el('span', 'cheer');
+          wrap.appendChild(img);
+          const amt = el('span', 'cheer-amount', String(seg.bits));
+          if (seg.color) amt.style.color = seg.color;
+          wrap.appendChild(amt);
+          body.appendChild(wrap);
+          lastEmote = null;
+        } else {
+          body.appendChild(img);
+          lastEmote = img;
+        }
         budget -= 1;
       } else {
         const text = seg.type === 'emote' ? seg.name : seg.text;
+        if (text && text.trim()) lastEmote = null;
         const chars = Array.from(text || '');
         if (chars.length > budget) {
-          body.appendChild(document.createTextNode(chars.slice(0, budget).join('')));
+          appendText(body, chars.slice(0, budget).join(''), emojiStyle);
           budget = 0;
           truncated = true;
           break;
         }
-        body.appendChild(document.createTextNode(text));
+        appendText(body, text, emojiStyle);
         budget -= chars.length;
       }
     }
@@ -257,5 +393,16 @@
     }));
   }
 
-  window.ChatRender = { renderMessage, applyTheme, PLATFORM, hexToRgba, previewMessages };
+  window.ChatRender = {
+    renderMessage,
+    applyTheme,
+    PLATFORM,
+    hexToRgba,
+    previewMessages,
+    GOOGLE_FONTS,
+    WINDOWS_FONTS,
+    fontStack,
+    ensureFont,
+    twemojiUrl
+  };
 })();

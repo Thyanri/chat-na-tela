@@ -5,6 +5,7 @@
   "windows": ["overlay", "settings"],
   "permissions": [
     "core:default",
+    "core:app:allow-default-window-icon",
     "core:window:allow-show",
     "core:window:allow-hide",
     "core:window:allow-set-focus",
@@ -32,6 +33,8 @@
     },
     "allow-open-scraper",
     "allow-close-scraper",
-    "allow-quit-app"
+    "allow-quit-app",
+    "allow-set-fullscreen-pin",
+    "allow-list-fonts"
   ]
 }

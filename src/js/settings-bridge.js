@@ -17,6 +17,7 @@
       return [];
     },
     getEditMode: async () => false,
+    listFonts: () => host.invoke('list_fonts').catch(() => []),
     getOverlaySize: async () => null,
     getDisplays: async () => {
       const mons = await host.monitors();

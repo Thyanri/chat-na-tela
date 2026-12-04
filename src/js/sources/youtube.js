@@ -184,6 +184,16 @@ function actionToEvent(action) {
   return { type: 'message', message: msg };
 }
 
+/** Finds the channel id (UC...) in a YouTube page, used to load 7TV/BTTV emotes. */
+function extractChannelId(html) {
+  const m =
+    /<meta itemprop="(?:channelId|identifier)" content="(UC[\w-]{22})"/.exec(html) ||
+    /"externalId":"(UC[\w-]{22})"/.exec(html) ||
+    /"channelId":"(UC[\w-]{22})"/.exec(html) ||
+    /"browseId":"(UC[\w-]{22})"/.exec(html);
+  return m ? m[1] : null;
+}
+
 class YouTubeChat extends Connector {
   constructor(input, fetchFn) {
     super('youtube');
@@ -212,7 +222,9 @@ class YouTubeChat extends Connector {
     try {
       let videoId = this.target.videoId;
       if (!videoId) {
-        videoId = extractLiveVideoId(await this._get(this.target.livePage));
+        const livePage = await this._get(this.target.livePage);
+        this._announceChannel(extractChannelId(livePage));
+        videoId = extractLiveVideoId(livePage);
         if (!videoId) {
           this.setStatus('waiting', 'O canal não está ao vivo agora. Tento de novo a cada 1 minuto.');
           return this.scheduleRetry(() => this._begin(), 60000);
@@ -220,6 +232,7 @@ class YouTubeChat extends Connector {
       }
       if (this.stopped) return;
       const page = await this._get(`https://www.youtube.com/live_chat?is_popout=1&v=${videoId}`);
+      if (!this.channelId) this._announceChannel(extractChannelId(page));
       const session = parseLiveChatPage(page);
       if (!session) {
         this.setStatus('waiting', 'Chat ao vivo indisponível (live encerrada ou chat desligado). Tentando de novo…');
@@ -234,6 +247,12 @@ class YouTubeChat extends Connector {
       this.setStatus('error', `Falha ao abrir o chat do YouTube (${err.message}). Tentando de novo…`);
       this.scheduleRetry(() => this._begin());
     }
+  }
+
+  _announceChannel(id) {
+    if (!id || id === this.channelId) return;
+    this.channelId = id;
+    this.emit('room', { platform: 'youtube', roomId: id });
   }
 
   _schedulePoll(ms) {
@@ -301,5 +320,5 @@ class YouTubeChat extends Connector {
   }
 }
 
-return { YouTubeChat, resolveInput, extractLiveVideoId, parseLiveChatPage, actionToEvent, runsToSegments };
+return { YouTubeChat, resolveInput, extractLiveVideoId, extractChannelId, parseLiveChatPage, actionToEvent, runsToSegments };
 });

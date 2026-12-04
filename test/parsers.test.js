@@ -5,8 +5,8 @@ const assert = require('node:assert/strict');
 
 const { parseIrcLine, privmsgToMessage, buildSegments } = require('../src/js/sources/twitch.js');
 const { kickEventToMessage, kickSegments } = require('../src/js/sources/kick.js');
-const { resolveInput, parseLiveChatPage, actionToEvent, extractLiveVideoId } = require('../src/js/sources/youtube.js');
-const { ThirdPartyEmotes, sevenTvEmotes, bttvEmotes, ffzEmotesFromSets } = require('../src/js/sources/emotes.js');
+const { resolveInput, parseLiveChatPage, actionToEvent, extractLiveVideoId, extractChannelId } = require('../src/js/sources/youtube.js');
+const { ThirdPartyEmotes, sevenTvEmotes, bttvEmotes, ffzEmotesFromSets, applyCheermotes, cheerTier } = require('../src/js/sources/emotes.js');
 const { deepMerge, DEFAULTS } = require('../src/js/core/settings.js');
 
 test('twitch: parses PRIVMSG with tags, badges and emotes', () => {
@@ -233,4 +233,58 @@ test('scraper scripts are valid JS, hook WebSocket and forward chat frames', () 
   assert.equal(sent[0][1].kind, 'frame');
   // the tiktok script must at least parse
   new vm.Script(scraperScripts.tiktok('scrape-tiktok'));
+});
+
+test('emotes: zero-width flags from 7TV, BTTV and FFZ', () => {
+  const stv = sevenTvEmotes([
+    { name: 'RainTime', flags: 1, data: { host: { url: '//cdn.7tv.app/emote/a' }, animated: true, flags: 0 } },
+    { name: 'Hat', flags: 0, data: { host: { url: '//cdn.7tv.app/emote/b' }, flags: 256 } },
+    { name: 'Normal', flags: 0, data: { host: { url: '//cdn.7tv.app/emote/c' }, flags: 0 } }
+  ]);
+  assert.deepEqual(stv.map((e) => e.zeroWidth), [true, true, false]);
+  assert.equal(stv[0].bigUrl, 'https://cdn.7tv.app/emote/a/4x.webp');
+  const bttv = bttvEmotes([{ id: '1', code: 'SoSnowy' }, { id: '2', code: 'catJAM' }]);
+  assert.deepEqual(bttv.map((e) => e.zeroWidth), [true, false]);
+  const ffz = ffzEmotesFromSets({ 3: { emoticons: [{ name: 'ffzHat', modifier: true, urls: { 1: '//x/1', 4: '//x/4' } }] } });
+  assert.equal(ffz[0].zeroWidth, true);
+  assert.equal(ffz[0].bigUrl, 'https://x/4');
+});
+
+test('emotes: apply keeps the zero-width flag', () => {
+  const e = new ThirdPartyEmotes(() => Promise.reject());
+  e.global.set('pepeD', { name: 'pepeD', url: 'https://a', source: '7tv' });
+  e.global.set('RainTime', { name: 'RainTime', url: 'https://b', source: '7tv', zeroWidth: true });
+  const out = e.apply([{ type: 'text', text: 'pepeD RainTime oi' }], 'youtube', null);
+  assert.deepEqual(out.map((s) => `${s.type}:${s.name ?? s.text}:${!!s.zeroWidth}`), [
+    'emote:pepeD:false',
+    'text: :false',
+    'emote:RainTime:true',
+    'text: oi:false'
+  ]);
+});
+
+test('cheermotes: turns Cheer100 and Kappa5000 into images with the right tier', () => {
+  const out = applyCheermotes([{ type: 'text', text: 'Cheer100 boa! Kappa5000 cheer1 nada100' }]);
+  const emotes = out.filter((s) => s.type === 'emote');
+  assert.deepEqual(emotes.map((e) => [e.name, e.bits]), [['Cheer100', 100], ['Kappa5000', 5000], ['cheer1', 1]]);
+  assert.match(emotes[0].url, /\/actions\/cheer\/dark\/animated\/100\/2\.gif$/);
+  assert.match(emotes[1].url, /\/actions\/kappa\/dark\/animated\/5000\/2\.gif$/);
+  assert.match(emotes[2].url, /\/animated\/1\/2\.gif$/);
+  assert.ok(out.some((s) => s.type === 'text' && s.text.includes('nada100')));
+  assert.deepEqual(cheerTier(999)[0], 100);
+  assert.deepEqual(cheerTier(10000)[0], 10000);
+});
+
+test('youtube: finds the channel id in a page', () => {
+  assert.equal(extractChannelId('<meta itemprop="channelId" content="UCabcdefghijklmnopqrstuv">'), 'UCabcdefghijklmnopqrstuv');
+  assert.equal(extractChannelId('..."externalId":"UC1234567890123456789012"...'), 'UC1234567890123456789012');
+  assert.equal(extractChannelId('nada aqui'), null);
+});
+
+test('settings: new appearance and emote options have defaults', () => {
+  const s = deepMerge(JSON.parse(JSON.stringify(DEFAULTS)), { appearance: { fontSize: 20 } });
+  assert.equal(s.appearance.fontWeight, 500);
+  assert.equal(s.appearance.emojiStyle, 'system');
+  assert.equal(s.messages.zeroWidthEmotes, true);
+  assert.equal(s.overlay.pinOnTop, false);
 });

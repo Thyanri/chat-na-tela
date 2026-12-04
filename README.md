@@ -7,7 +7,8 @@ Eu fazia live com um monitor só e lia o chat no celular no meio da partida. Fiz
 - **Twitch, YouTube, Kick e TikTok** no mesmo chat, sem login e sem chave de API
 - **Transparente:** o clique passa direto pro jogo
 - **Só você vê:** o chat não aparece na captura do OBS
-- **Do seu jeito:** tamanho, posição, fonte, cores e transparência
+- **Do seu jeito:** tamanho, posição, cores, transparência e fonte (do Windows, do Google Fonts ou qualquer uma instalada no PC), com contorno, grossura e animação
+- **Emotes:** da própria plataforma, 7TV, BTTV e FFZ (inclusive os sobrepostos), cheermotes da Twitch e emojis no estilo Twemoji
 - **Leve:** um .exe de 6 MB, sem instalação
 
 ## Baixar
@@ -35,7 +36,8 @@ Os atalhos podem ser trocados nas configurações.
 
 ## Bom saber
 
-- Jogos em **tela cheia exclusiva** não deixam nenhuma janela ficar por cima. Use o modo **janela sem bordas** (borderless) no jogo.
+- **Jogos em tela cheia:** ligue **Configurações › Janela do chat › Ficar por cima de jogos em tela cheia**. Funciona na maioria dos jogos que rodam em tela cheia na mesma resolução do Windows. Jogos em tela cheia exclusiva de verdade (como o CS2 em 4:3, que troca a resolução da tela) não deixam nenhuma janela aparecer por cima; nesses, use **tela cheia em janela** (sem bordas).
+- Se um jogo mudar a resolução da tela, o chat acompanha e volta pro lugar quando o jogo fecha.
 - O YouTube, a Kick e o TikTok não têm uma forma oficial e aberta de ler o chat. O app lê do mesmo jeito que o site de cada um, então pode precisar de atualização se eles mudarem algo.
 - Se algo não conectar, o motivo aparece em **Configurações › Diagnóstico**.
 

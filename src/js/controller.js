@@ -204,9 +204,10 @@
 
   // ------------------------------------------------------------------ connections
   function onMessage(msg) {
-    if (msg.platform === 'twitch' || msg.platform === 'kick') {
-      msg.segments = emotes.apply(msg.segments, msg.platform, rooms[msg.platform]);
+    if (msg.platform === 'twitch' && msg.kind === 'cheer') {
+      msg.segments = CNT.applyCheermotes(msg.segments);
     }
+    msg.segments = emotes.apply(msg.segments, msg.platform, rooms[msg.platform]);
     bus.emit('message', msg);
   }
 
@@ -348,6 +349,10 @@
     }
     if (prev && JSON.stringify(prev.shortcuts) !== JSON.stringify(next.shortcuts)) registerShortcuts();
     if (!prev || prev.sampleMessages !== next.sampleMessages) syncSamples();
+    if (!prev || prev.overlay.pinOnTop !== next.overlay.pinOnTop) {
+      host.invoke('set_fullscreen_pin', { enabled: !!next.overlay.pinOnTop }).catch(() => {});
+      if (prev) log(next.overlay.pinOnTop ? 'Modo tela cheia ligado' : 'Modo tela cheia desligado');
+    }
     if (next.messages.thirdPartyEmotes) emotes.loadGlobal();
     if (prev && prev.overlay.visible !== next.overlay.visible && win) {
       await safe('visible', () => (next.overlay.visible ? win.show() : win.hide()));

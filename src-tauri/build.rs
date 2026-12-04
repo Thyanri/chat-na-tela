@@ -5,6 +5,8 @@ fn main() {
             "open_scraper",
             "close_scraper",
             "quit_app",
+            "set_fullscreen_pin",
+            "list_fonts",
         ])),
     )
     .expect("falha ao rodar o tauri-build");

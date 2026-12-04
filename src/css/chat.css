@@ -7,10 +7,19 @@
   --gap: 6px;
   --radius: 12px;
   --pad: 8px;
+  --weight: 500;
+  --name-weight: 700;
+  --line-height: 1.38;
+  --letter-spacing: 0em;
+  --emote-size: 1.6em;
+  --name-font: inherit;
+  --outline: none;
   font-family: var(--font-family);
   font-size: var(--font-size);
+  font-weight: var(--weight);
+  letter-spacing: var(--letter-spacing);
   color: var(--text);
-  line-height: 1.38;
+  line-height: var(--line-height);
 }
 
 .chat-root .msg {
@@ -36,6 +45,45 @@
 }
 .chat-root.no-shadow .msg {
   text-shadow: none;
+}
+.chat-root.has-outline .msg {
+  text-shadow: var(--outline);
+}
+.chat-root.has-outline:not(.no-shadow) .msg {
+  text-shadow: var(--outline), 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+
+/* entry animations */
+.chat-root.anim-fade .msg {
+  animation-name: msg-fade;
+}
+.chat-root.anim-pop .msg {
+  animation-name: msg-pop;
+  animation-duration: 0.3s;
+}
+.chat-root.anim-none .msg {
+  animation: none;
+}
+@keyframes msg-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes msg-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+  to {
+    transform: none;
+  }
 }
 
 @keyframes msg-in {
@@ -110,7 +158,8 @@
 }
 
 .chat-root .name {
-  font-weight: 700;
+  font-family: var(--name-font);
+  font-weight: var(--name-weight);
 }
 .chat-root .colon {
   margin-right: 0.3em;
@@ -128,10 +177,49 @@
 }
 
 .chat-root .emote {
-  height: 1.6em;
+  height: var(--emote-size);
   width: auto;
   margin: -0.25em 0.08em;
   vertical-align: middle;
+}
+.chat-root .msg.emote-only .emote {
+  height: calc(var(--emote-size) * 1.9);
+  margin: 0.05em 0.1em;
+}
+
+/* zero-width emotes (7TV, BTTV, FFZ) sit on top of the emote before them */
+.chat-root .emote-stack {
+  position: relative;
+  display: inline-grid;
+  vertical-align: middle;
+  place-items: center;
+}
+.chat-root .emote-stack > .emote {
+  grid-area: 1 / 1;
+}
+.chat-root .emote-stack > .emote.zw {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* cheermotes */
+.chat-root .cheer {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 800;
+  margin-right: 0.15em;
+}
+.chat-root .cheer .emote {
+  margin-right: 0.05em;
+}
+
+/* Twemoji */
+.chat-root img.emoji {
+  height: 1.15em;
+  width: 1.15em;
+  margin: 0 0.05em;
+  vertical-align: -0.2em;
 }
 
 .chat-root .system {
