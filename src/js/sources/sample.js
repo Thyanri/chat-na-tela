@@ -28,6 +28,7 @@ const SCRIPT = [
   { p: 'twitch', n: 'ModDoCanal', b: ['moderator'], s: [{ type: 'text', text: 'lembrem de seguir o canal ' }, KAPPA] },
   { p: 'youtube', n: 'Larissa Souza', b: ['subscriber'], s: [{ type: 'text', text: 'boa noite chat!!' }] },
   { p: 'twitch', n: 'vip_do_rolê', b: ['vip'], s: [{ type: 'text', text: 'GG demais' }] },
+  { p: 'twitch', n: 'novato_br', b: [], first: true, s: [{ type: 'text', text: 'opa, cheguei agora! que live boa' }] },
   { p: 'tiktok', n: 'luana.tt', b: [], s: [{ type: 'text', text: 'vim do tiktok 🔥' }] },
   { p: 'kick', n: 'Rafa_K', b: [], s: [{ type: 'text', text: 'primeira vez aqui, que overlay bonito' }] },
   { p: 'youtube', n: 'Caio', b: [], kind: 'superchat', amount: 'R$ 10,00', s: [{ type: 'text', text: 'manda um salve!' }] }
@@ -50,6 +51,7 @@ function nextSample() {
     },
     segments: item.s,
     action: false,
+    firstMessage: !!item.first,
     kind: item.kind || 'chat',
     amount: item.amount || '',
     ts: Date.now()

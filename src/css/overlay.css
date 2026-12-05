@@ -255,3 +255,38 @@ body.edit .handle.w:hover {
     display: none;
   }
 }
+
+/* idle: the chat fades out when nobody talks; it comes back quickly on the next message */
+#chat {
+  transition: opacity 0.25s ease;
+}
+body.idle:not(.edit) #chat {
+  opacity: var(--idle-opacity, 0);
+  transition: opacity 1.2s ease;
+}
+
+/* notice about a newer version, shown for a few seconds */
+#notice {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(22, 19, 31, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font: 600 13px/1.35 'Segoe UI', system-ui, sans-serif;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  pointer-events: none;
+}
+body.has-notice #notice {
+  opacity: 1;
+  transform: none;
+}
+body.newest-top #notice {
+  bottom: auto;
+  top: 8px;
+}

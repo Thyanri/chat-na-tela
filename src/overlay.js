@@ -9,6 +9,15 @@
   let settings = null;
   const fadeTimers = new Map();
 
+  // ---- the whole chat fades out when nobody talks for a while, and comes back on the next message
+  let idleTimer = null;
+  function wake() {
+    clearTimeout(idleTimer);
+    body.classList.remove('idle');
+    const sec = Number(settings && settings.overlay.idleHideSec) || 0;
+    if (sec > 0 && !editing) idleTimer = setTimeout(() => body.classList.add('idle'), sec * 1000);
+  }
+
   function activePlatforms() {
     if (!settings) return 0;
     return ['twitch', 'youtube', 'kick', 'tiktok'].filter((p) => (settings.channels[p] || '').trim()).length;
@@ -72,6 +81,7 @@
     scheduleFade(node);
     trim();
     updateEmpty();
+    wake();
   }
 
   function applySettings(s) {
@@ -80,6 +90,9 @@
     applyTheme(chat, s);
     document.getElementById('frame').style.opacity = String(Math.max(0.1, Math.min(1, Number(s.appearance.windowOpacity) || 1)));
     body.classList.toggle('newest-top', !!s.appearance.newestOnTop);
+    const idleOpacity = Math.max(0, Math.min(0.9, Number(s.overlay.idleOpacity) || 0));
+    document.documentElement.style.setProperty('--idle-opacity', String(idleOpacity));
+    if (!prev || prev.overlay.idleHideSec !== s.overlay.idleHideSec) wake();
     if (prev && prev.appearance.newestOnTop !== s.appearance.newestOnTop) {
       // reverse current order so the newest message stays on the right side
       Array.from(chat.children).reverse().forEach((n) => chat.append(n));
@@ -134,6 +147,7 @@
     } else {
       clearGhosts();
     }
+    if (settings) wake();
     updateQuickValues();
     updateEmpty();
   }
@@ -213,6 +227,16 @@
   });
 
   api.onBounds(showSize);
+
+  // ---- short notice when a newer version exists (shown once per version)
+  const notice = document.getElementById('notice');
+  api.onUpdate?.((u) => {
+    if (!u || !notice) return;
+    notice.textContent = `Chat na Tela ${u.version} disponível. Baixe em Configurações.`;
+    body.classList.add('has-notice');
+    wake();
+    setTimeout(() => body.classList.remove('has-notice'), 12000);
+  });
 
   // ---- wiring
   api.onSettings(applySettings);

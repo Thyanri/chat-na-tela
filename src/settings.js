@@ -345,6 +345,20 @@
   });
   $('#quit').addEventListener('click', () => api.quit?.());
 
+  // ------------------------------------------------------------ version and updates
+  function showUpdate(u) {
+    if (!u) return;
+    $('#update-title').textContent = `Versão ${u.version} disponível`;
+    $('#update-bar').hidden = false;
+  }
+  $('#update-download').addEventListener('click', () => api.openDownload?.());
+  api.onUpdate?.(showUpdate);
+  api.getVersion?.().then((v) => {
+    if (!v) return;
+    $('#app-version').textContent = ` Versão ${v}.`;
+    showUpdate(window.CNT.Update?.savedUpdate(v));
+  });
+
   // ------------------------------------------------------------ boot
   api.onSettings((s) => {
     settings = s;

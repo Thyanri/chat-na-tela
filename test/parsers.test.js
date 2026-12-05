@@ -288,3 +288,58 @@ test('settings: new appearance and emote options have defaults', () => {
   assert.equal(s.messages.zeroWidthEmotes, true);
   assert.equal(s.overlay.pinOnTop, false);
 });
+
+// ---- 2.2: first message, highlight by channel name, version check
+const { Update } = require('../src/js/core/update.js');
+
+test('twitch: first-msg tag marks the first message in the channel', () => {
+  const first = privmsgToMessage(parseIrcLine('@display-name=Novo;first-msg=1;id=x1 :novo!novo@novo PRIVMSG #c :oi'));
+  const normal = privmsgToMessage(parseIrcLine('@display-name=Velho;first-msg=0;id=x2 :velho!velho@velho PRIVMSG #c :oi'));
+  assert.equal(first.firstMessage, true);
+  assert.equal(normal.firstMessage, false);
+});
+
+test('update: compares versions and reads the GitHub answer', () => {
+  assert.equal(Update.compareVersions('2.2.0', '2.1.0'), 1);
+  assert.equal(Update.compareVersions('v2.1.0', '2.1.0'), 0);
+  assert.equal(Update.compareVersions('2.1.9', '2.10.0'), -1);
+  assert.equal(Update.compareVersions('banana', '2.1.0'), 0);
+  assert.deepEqual(Update.parseLatest({ tag_name: 'v2.2.0', html_url: 'https://x' }), { version: '2.2.0', url: 'https://x' });
+  assert.equal(Update.parseLatest({ tag_name: 'v3.0.0', prerelease: true }), null);
+  assert.equal(Update.parseLatest({ tag_name: 'nightly' }), null);
+});
+
+test('update: only reports a version newer than the running one', async () => {
+  const fake = (tag) => async () => ({ ok: true, json: async () => ({ tag_name: tag, html_url: 'u' }) });
+  assert.deepEqual(await Update.checkForUpdate(fake('v2.2.0'), '2.1.0'), { version: '2.2.0', url: 'u' });
+  assert.equal(await Update.checkForUpdate(fake('v2.1.0'), '2.1.0'), null);
+  assert.equal(await Update.checkForUpdate(fake('v2.0.0'), '2.1.0'), null);
+  assert.equal(await Update.checkForUpdate(async () => ({ ok: false }), '2.1.0'), null);
+});
+
+test('render: highlight falls back to the channel names when the word list is empty', () => {
+  const vm = require('node:vm');
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const win = {};
+  const ctx = vm.createContext({ window: win, document: { head: { appendChild() {} }, createElement: () => ({}) } });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '../src/js/chat-render.js'), 'utf8'), ctx);
+  const { channelNames, isHighlighted } = win.ChatRender;
+  const base = JSON.parse(JSON.stringify(DEFAULTS));
+  base.channels = { twitch: 'https://www.twitch.tv/Thyan', youtube: '@ThyanYT', kick: 'kick.com/thyan', tiktok: '' };
+  assert.deepEqual([...channelNames(base)], ['thyan', 'thyanyt']);
+  const msg = (login, text) => ({ author: { login, name: login }, segments: [{ type: 'text', text }] });
+  assert.equal(isHighlighted(msg('fulano', 'salve @Thyan'), base), true);
+  assert.equal(isHighlighted(msg('fulano', 'boa noite'), base), false);
+  assert.equal(isHighlighted(msg('thyan', 'eu sou o thyan'), base), false, 'own messages are not highlighted');
+  base.messages.highlightWords = 'pergunta';
+  assert.equal(isHighlighted(msg('fulano', 'salve thyan'), base), false);
+  assert.equal(isHighlighted(msg('fulano', 'PERGUNTA: qual mouse?'), base), true);
+});
+
+test('settings: 2.2 defaults', () => {
+  assert.equal(DEFAULTS.overlay.idleHideSec, 0);
+  assert.equal(DEFAULTS.overlay.idleOpacity, 0);
+  assert.equal(DEFAULTS.overlay.checkUpdates, true);
+  assert.equal(DEFAULTS.messages.highlightFirst, true);
+});

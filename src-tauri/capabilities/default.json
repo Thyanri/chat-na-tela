@@ -28,13 +28,15 @@
         { "url": "https://kick.com/*" },
         { "url": "https://7tv.io/*" },
         { "url": "https://api.betterttv.net/*" },
-        { "url": "https://api.frankerfacez.com/*" }
+        { "url": "https://api.frankerfacez.com/*" },
+        { "url": "https://api.github.com/repos/Thyanri/chat-na-tela/*" }
       ]
     },
     "allow-open-scraper",
     "allow-close-scraper",
     "allow-quit-app",
     "allow-set-fullscreen-pin",
-    "allow-list-fonts"
+    "allow-list-fonts",
+    "allow-open-download-page"
   ]
 }

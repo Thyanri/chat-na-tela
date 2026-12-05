@@ -68,6 +68,23 @@ fn quit_app(app: AppHandle) {
     app.exit(0);
 }
 
+/// Abre a página de downloads do GitHub no navegador padrão. O endereço é fixo.
+#[tauri::command]
+fn open_download_page() {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        let _ = std::process::Command::new("rundll32")
+            .args([
+                "url.dll,FileProtocolHandler",
+                "https://github.com/Thyanri/chat-na-tela/releases/latest",
+            ])
+            .creation_flags(CREATE_NO_WINDOW)
+            .spawn();
+    }
+}
+
 /// Liga ou desliga o reforço de "sempre por cima".
 #[tauri::command]
 fn set_fullscreen_pin(app: AppHandle, enabled: bool) {
@@ -403,7 +420,8 @@ fn main() {
             close_scraper,
             quit_app,
             set_fullscreen_pin,
-            list_fonts
+            list_fonts,
+            open_download_page
         ])
         .setup(|_app| {
             #[cfg(windows)]

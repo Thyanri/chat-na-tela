@@ -15,6 +15,7 @@
   let settings = Settings.load();
   let editMode = false;
   let tray = null;
+  let trayMenu = null;
   let sampleTimer = null;
   const connectors = {};
   const lastKey = {};
@@ -283,7 +284,8 @@
   function updateTray() {
     if (!tray) return;
     const line = statusLine();
-    tray.setTooltip(`Chat na Tela${line ? '\n' + line : ''}`).catch(() => {});
+    const extra = update ? `\nVersão ${update.version} disponível` : '';
+    tray.setTooltip(`Chat na Tela${line ? '\n' + line : ''}${extra}`).catch(() => {});
   }
 
   async function setupTray() {
@@ -300,6 +302,7 @@
         { id: 'quit', text: 'Sair', action: () => host.invoke('quit_app').catch(() => {}) }
       ]
     });
+    trayMenu = menu;
     const icon = host.app ? await host.app.defaultWindowIcon() : null;
     tray = await host.tray.TrayIcon.new({
       id: 'chat-na-tela',
@@ -380,6 +383,8 @@
           return snap(c.preset, c.display);
         case 'reconnect':
           return syncConnectors(true);
+        case 'openDownload':
+          return openDownloadPage();
         case 'quit':
           return host.invoke('quit_app').catch(() => {});
         default:
@@ -389,9 +394,44 @@
     host.listen('status:request', () => {
       for (const p of PLATFORMS) host.emit('status', statuses[p]);
       host.emit('edit-mode', editMode);
+      if (update) host.emit('update', update);
       broadcastBounds();
       for (const l of logLines) host.emit('log', l);
     });
+  }
+
+  // ------------------------------------------------------------------ new version check
+  let update = null;
+  async function appVersion() {
+    try {
+      return host.app ? await host.app.getVersion() : '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  async function checkUpdates() {
+    if (settings.overlay.checkUpdates === false) return;
+    const current = await appVersion();
+    if (!current) return;
+    const found = await safe('versão nova', () => CNT.Update.checkForUpdate((u, i) => host.fetch(u, i), current));
+    if (!found) return;
+    const seenBefore = CNT.Update.savedUpdate(current);
+    CNT.Update.saveUpdate(found);
+    update = found;
+    log(`Versão ${found.version} disponível`);
+    host.emit('update', found);
+    if (!seenBefore || seenBefore.version !== found.version) bus.emit('update', found);
+    if (trayMenu) {
+      await safe('bandeja', () =>
+        trayMenu.insert({ id: 'update', text: `Baixar a versão ${found.version}`, action: () => openDownloadPage() }, 0)
+      );
+    }
+    updateTray();
+  }
+
+  function openDownloadPage() {
+    host.invoke('open_download_page').catch((e) => log(`download: ${e?.message || e}`));
   }
 
   // ------------------------------------------------------------------ public API used by overlay.js
@@ -421,7 +461,8 @@
     onStatus: () => () => {},
     onEditMode: (cb) => bus.on('edit-mode', cb),
     onBounds: (cb) => bus.on('bounds', cb),
-    onShortcutsFailed: () => () => {}
+    onShortcutsFailed: () => () => {},
+    onUpdate: (cb) => bus.on('update', cb)
   };
 
   // ------------------------------------------------------------------ boot
@@ -455,6 +496,7 @@
     updateTray();
     log('Chat na Tela iniciado');
     if (PLATFORMS.every((p) => !settings.channels[p])) showSettings();
+    setTimeout(checkUpdates, 8000);
   }
 
   window.CNT.controller = { boot, log };

@@ -12,11 +12,16 @@
         <div class="logo">💬</div>
         <div>
           <h1>Chat na Tela</h1>
-          <p>O chat da live por cima do jogo, sem segundo monitor. Grátis, feito por Thyan.</p>
+          <p>O chat da live por cima do jogo, sem segundo monitor. Grátis, feito por Thyan.<span id="app-version"></span></p>
         </div>
       </div>
       <div class="status-chips" id="status-chips"></div>
     </header>
+
+    <div class="update-bar" id="update-bar" hidden>
+      <div><strong id="update-title">Versão nova disponível</strong><small>Baixe o arquivo novo e abra no lugar deste. Suas configurações continuam.</small></div>
+      <button class="btn primary" id="update-download" type="button">Baixar</button>
+    </div>
 
     <main>
       <section class="preview-wrap">
@@ -346,6 +351,21 @@
           </div>
         </div>
         <div class="setting">
+          <div><strong>Esconder o chat quando ficar parado</strong><small>Se ninguém mandar mensagem por esse tempo, o chat some e volta na próxima mensagem. 0 = nunca.</small></div>
+          <div class="range">
+            <input type="range" min="0" max="60" step="5" data-key="overlay.idleHideSec" data-num />
+            <output data-out="overlay.idleHideSec" data-sec></output>
+          </div>
+        </div>
+        <div class="setting">
+          <div><strong>Quanto esconder</strong></div>
+          <select data-key="overlay.idleOpacity" data-num>
+            <option value="0">Some de vez</option>
+            <option value="0.2">Fica bem fraquinho</option>
+            <option value="0.5">Fica pela metade</option>
+          </select>
+        </div>
+        <div class="setting">
           <div><strong>Esconder comandos</strong><small>Mensagens que começam com "!".</small></div>
           <label class="switch"><input type="checkbox" data-key="messages.hideCommands" /><i></i></label>
         </div>
@@ -354,13 +374,17 @@
           <input type="text" data-key="messages.hiddenUsers" data-debounce spellcheck="false" />
         </label>
         <div class="setting">
-          <div><strong>Destacar mensagens com palavras</strong><small>Ex.: seu nome. Ganham uma barrinha amarela.</small></div>
+          <div><strong>Destacar mensagens com palavras</strong><small>Ganham uma barrinha amarela. Se a lista abaixo ficar vazia, destaca quando alguém escreve o nome do seu canal.</small></div>
           <label class="switch"><input type="checkbox" data-key="appearance.accentMentions" /><i></i></label>
         </div>
         <label class="stack">
           <span>Palavras para destacar <small>(separadas por vírgula)</small></span>
-          <input type="text" data-key="messages.highlightWords" data-debounce placeholder="ex.: thyan, @thyan" spellcheck="false" />
+          <input type="text" data-key="messages.highlightWords" data-debounce placeholder="vazio = o nome do seu canal" spellcheck="false" />
         </label>
+        <div class="setting">
+          <div><strong>Destacar a primeira mensagem de alguém no canal</strong><small>Só na Twitch. Ganha uma barrinha verde, bom pra dar boas-vindas.</small></div>
+          <label class="switch"><input type="checkbox" data-key="messages.highlightFirst" /><i></i></label>
+        </div>
       </section>
 
       <!-- ÍCONES -->
@@ -414,6 +438,10 @@
         <h2>Diagnóstico</h2>
         <p class="hint">Se algo não conectar, o motivo aparece aqui.</p>
         <pre class="log" id="log"></pre>
+        <div class="setting">
+          <div><strong>Avisar quando sair versão nova</strong><small>O app confere no GitHub ao abrir. Nada é enviado.</small></div>
+          <label class="switch"><input type="checkbox" data-key="overlay.checkUpdates" /><i></i></label>
+        </div>
         <div class="row-actions">
           <button class="btn ghost" id="quit">Fechar o Chat na Tela</button>
         </div>
@@ -432,6 +460,7 @@
     <script src="js/core/host.js"></script>
     <script src="js/sources/base.js"></script>
     <script src="js/core/settings.js"></script>
+    <script src="js/core/update.js"></script>
     <script src="js/settings-bridge.js"></script>
     <script src="js/chat-render.js"></script>
     <script src="settings.js"></script>

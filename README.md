@@ -9,6 +9,9 @@ Eu fazia live com um monitor só e lia o chat no celular no meio da partida. Fiz
 - **Só você vê:** o chat não aparece na captura do OBS
 - **Do seu jeito:** tamanho, posição, cores, transparência e fonte (do Windows, do Google Fonts ou qualquer uma instalada no PC), com contorno, grossura e animação
 - **Emotes:** da própria plataforma, 7TV, BTTV e FFZ (inclusive os sobrepostos), cheermotes da Twitch e emojis no estilo Twemoji
+- **Some quando ninguém fala:** o chat pode sumir depois de um tempo parado e volta na próxima mensagem
+- **Destaques:** mensagens que citam o seu canal ou palavras que você escolher, e a primeira mensagem de alguém no canal (Twitch)
+- **Avisa quando sai versão nova**, direto no app
 - **Leve:** um .exe de 6 MB, sem instalação
 
 ## Baixar

@@ -75,7 +75,18 @@
     },
     onLog: (cb) => {
       host.listen('log', cb);
-    }
+    },
+    onUpdate: (cb) => {
+      host.listen('update', cb);
+    },
+    getVersion: async () => {
+      try {
+        return host.app ? await host.app.getVersion() : '';
+      } catch (_) {
+        return '';
+      }
+    },
+    openDownload: () => host.invoke('open_download_page').catch(() => cmd('openDownload'))
   };
 
   // Ask the overlay for its current state whenever this window is shown again.

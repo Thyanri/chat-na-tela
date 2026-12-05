@@ -1,6 +1,6 @@
 [package]
 name = "chat-na-tela"
-version = "2.1.0"
+version = "2.2.0"
 description = "Chat da live por cima do jogo (Twitch, YouTube, Kick e TikTok)"
 authors = ["Thyan"]
 license = "PolyForm-Noncommercial-1.0.0"

@@ -161,12 +161,36 @@
     return false;
   }
 
-  function isHighlighted(msg, settings) {
-    if (!settings.appearance.accentMentions) return false;
-    const words = String(settings.messages.highlightWords || '')
+  /** Channel names typed in the settings ("twitch.tv/thyan", "@thyan", "thyan" -> "thyan"). */
+  function channelNames(settings) {
+    const out = [];
+    for (const raw of Object.values(settings.channels || {})) {
+      let v = String(raw || '').trim().toLowerCase();
+      if (!v) continue;
+      v = v.replace(/^https?:\/\//, '').replace(/^www\./, '');
+      const m = /^(?:twitch\.tv|kick\.com|tiktok\.com|youtube\.com|m\.youtube\.com)\/(.+)$/.exec(v);
+      if (m) v = m[1];
+      v = v.split(/[/?#]/)[0].replace(/^@/, '');
+      // YouTube video ids and channel ids are not names people type in chat
+      if (v.length >= 3 && v.length <= 30 && !/^uc[\w-]{20,}$/.test(v) && v !== 'watch' && v !== 'live') out.push(v);
+    }
+    return Array.from(new Set(out));
+  }
+
+  /** Words that mark a message: the ones the user typed, or the channel names when the list is empty. */
+  function highlightWords(settings) {
+    const typed = String(settings.messages.highlightWords || '')
       .split(',')
       .map((s) => s.trim().toLowerCase())
       .filter(Boolean);
+    return typed.length ? typed : channelNames(settings);
+  }
+
+  function isHighlighted(msg, settings) {
+    if (!settings.appearance.accentMentions) return false;
+    const own = channelNames(settings);
+    if (own.includes(String(msg.author.login || msg.author.name || '').toLowerCase())) return false;
+    const words = highlightWords(settings);
     if (!words.length) return false;
     const text = msg.segments
       .filter((s) => s.type === 'text')
@@ -252,8 +276,11 @@
     if (msg.sample) row.dataset.sample = '1';
     if (msg.kind && msg.kind !== 'chat') row.classList.add(`kind-${msg.kind}`);
     if (isHighlighted(msg, settings)) row.classList.add('highlight');
+    const firstTime = msg.firstMessage && m.highlightFirst !== false;
+    if (firstTime) row.classList.add('first-msg');
 
     if (msg.systemText) row.appendChild(el('div', 'system', msg.systemText));
+    else if (firstTime) row.appendChild(el('div', 'system first-label', 'Primeira mensagem no canal'));
 
     const line = el('div', 'line');
     if (m.showTime) line.appendChild(el('span', 'time', formatTime(msg.ts)));
@@ -396,6 +423,8 @@
   window.ChatRender = {
     renderMessage,
     applyTheme,
+    channelNames,
+    isHighlighted,
     PLATFORM,
     hexToRgba,
     previewMessages,

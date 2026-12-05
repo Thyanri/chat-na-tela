@@ -125,6 +125,7 @@ function privmsgToMessage(irc) {
     },
     segments: buildSegments(text, tags.emotes),
     action,
+    firstMessage: tags['first-msg'] === '1',
     kind: tags.bits ? 'cheer' : 'chat',
     amount: tags.bits ? `${tags.bits} bits` : '',
     ts: Number(tags['tmi-sent-ts']) || Date.now()

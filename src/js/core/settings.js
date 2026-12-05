@@ -55,10 +55,11 @@
       highlightWords: '',
       bigEmoteOnly: true,
       zeroWidthEmotes: true,
-      cheermotes: true
+      cheermotes: true,
+      highlightFirst: true
     },
     icons: { mode: 'always', custom: { twitch: null, youtube: null, kick: null, tiktok: null } },
-    overlay: { hideFromCapture: true, visible: true, pinOnTop: false },
+    overlay: { hideFromCapture: true, visible: true, pinOnTop: false, idleHideSec: 0, idleOpacity: 0, checkUpdates: true },
     shortcuts: {
       edit: 'CommandOrControl+Shift+L',
       toggle: 'CommandOrControl+Shift+H',
